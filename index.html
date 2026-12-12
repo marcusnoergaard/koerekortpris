@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hvad koster et kørekort?</title>
+<meta name="description" content="Gratis overblik over priser på kørekort til bil i Danmark.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--blaa:#0a4a96;--gul:#ffc61a;--asfalt:#22272c;--graa:#59636d;--bund:#eceeef;--hvid:#fff;--linje:#d3d8dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bund);color:var(--asfalt);font:17px/1.5 Overpass,"Segoe UI",system-ui,sans-serif}
+.i{max-width:880px;margin:0 auto;padding:0 16px}
+.test{background:var(--gul);font-weight:600;font-size:15px;padding:8px 0}
+header{background:var(--blaa);color:var(--hvid);padding:40px 0 48px}
+h1{font-size:clamp(36px,7.5vw,68px);font-weight:800;line-height:1.02;letter-spacing:-.015em;margin:0 0 12px}
+header p{margin:0 0 28px;font-size:19px;max-width:46ch}
+.tavle{border:3px solid var(--hvid);border-radius:14px;padding:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));column-gap:24px}
+.tavle button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:none;border:0;border-radius:7px;color:inherit;font:inherit;padding:9px 12px;cursor:pointer;text-align:left}
+.tavle b{font-size:22px;font-weight:800}
+.tavle span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tavle button:hover{background:#ffffff24}
+.tavle button[aria-pressed=true]{background:var(--hvid);color:var(--blaa)}
+:focus-visible{outline:3px solid var(--gul);outline-offset:2px}
+main.i{padding-top:28px}
+.filtre{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label{font-size:14px;font-weight:600}
+select{display:block;width:100%;margin-top:4px;padding:10px 8px;font:inherit;font-weight:400;border:2px solid var(--linje);border-radius:6px;background:var(--hvid);color:var(--asfalt)}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 10px}
+h2{font-size:24px;font-weight:800;margin:0}
+.nulstil{white-space:nowrap;background:none;border:0;color:var(--blaa);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px}
+ul{list-style:none;margin:0;padding:0;background:var(--hvid);border-radius:10px;overflow:hidden}
+li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:18px;border-top:1px solid var(--linje)}
+li:first-child{border-top:0}
+h3{font-size:20px;line-height:1.25;margin:0}
+li p{margin:2px 0 0;color:var(--graa);font-size:15px}
+.pris{text-align:right;font-variant-numeric:tabular-nums}
+.pris strong{display:block;font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap}
+.lav{display:inline-block;background:var(--gul);color:var(--asfalt);font-size:13px;font-weight:600;border-radius:4px;padding:1px 8px;margin-top:6px}
+.tom{display:block}
+.gebyr{margin:28px 0;padding:4px 0 4px 16px;border-left:6px solid var(--gul);max-width:65ch}
+a{color:var(--blaa)}
+footer{background:var(--asfalt);color:#e6e9ec;padding:28px 0 40px;font-size:15px}
+footer p{max-width:65ch;margin:0 0 8px}
+@media(max-width:560px){
+.filtre{grid-template-columns:1fr 1fr}
+.tavle{grid-template-columns:1fr 1fr;column-gap:4px}
+.tavle button{flex-direction:column;gap:0;padding:8px 10px}
+.tavle b{font-size:19px}.tavle span{font-size:15px}
+li{grid-template-columns:1fr;padding:16px}
+.pris{text-align:left}
+h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="test"><div class="i">Testversion: skoler og priser er opdigtede.</div></div>
+<header><div class="i">
+<h1>Hvad koster et kørekort?</h1>
+<p>Sammenlign køreskolers pakkepriser der, hvor du bor. Det er gratis. Vælg en by.</p>
+<nav class="tavle" id="tavle" aria-label="Vælg by"></nav>
+</div></header>
+<main class="i">
+<div class="filtre">
+<label>Landsdel<select id="region"></select></label>
+<label>By<select id="by"></select></label>
+<label>Gear<select id="geartype"><option value="">Alle</option><option>Manuel</option><option>Automat</option></select></label>
+<label>Højeste pakkepris<select id="maks"><option value="">Ingen grænse</option><option value="14000">14.000 kr.</option><option value="16000">16.000 kr.</option><option value="18000">18.000 kr.</option></select></label>
+<label>Sortér<select id="sorter"><option value="lav">Billigste først</option><option value="hoj">Dyreste først</option></select></label>
+<label>Prøvegebyr<select id="gebyr"><option value="1709">2027: 1.709 kr.</option><option value="1600">2026: 1.600 kr.</option></select></label>
+</div>
+<div class="status"><h2 id="antal" aria-live="polite"></h2><button class="nulstil" id="nulstil">Nulstil filtre</button></div>
+<ul id="liste"></ul>
+<p class="gebyr"><strong>Prøvegebyret til staten stiger</strong> fra 1.600 kr. i 2026 til 1.709 kr. fra 1. januar 2027.
+Har du sendt din ansøgning i 2026, og er den stadig under behandling ved årsskiftet, gælder den gamle pris.
+<a href="https://www.retsinformation.dk/eli/lta/2026/1150">Læs bekendtgørelsen</a></p>
+</main>
+<footer><div class="i">
+<p>Lovpakken er ikke den samlede pris. Ekstra udgifter og ekstra køretimer kommer oveni, og skolerne tager forskellige ting med. Tjek altid prisen hos køreskolen.</p>
+<p>Testdata. Ingen af køreskolerne findes.</p>
+</div></footer>
+<script>
+// TESTDATA: opdigtede skoler og priser. Skift ud med rigtige, dokumenterede priser før siden deles.
+const BYER = {"København":"Hovedstaden","Hillerød":"Hovedstaden","Roskilde":"Sjælland","Næstved":"Sjælland","Odense":"Syddanmark","Esbjerg":"Syddanmark","Aarhus":"Midtjylland","Herning":"Midtjylland","Aalborg":"Nordjylland","Hjørring":"Nordjylland"};
+const SKOLER = Object.entries(BYER).flatMap(([by,region],i) => ["A","B","C"].map((b,j) => ({
+  navn:`Testskole ${b} ${by}`, by, region, gear: j===1 ? ["Automat"] : j===2 ? ["Manuel","Automat"] : ["Manuel"],
+  pris: 12995 + ((i*7 + j*11) % 12)*500, lektion: 550 + ((i+j*2)%5)*25 })));
+</script>
+<script>
+const kr = n => n.toLocaleString("da-DK") + " kr.";
+const $ = id => document.getElementById(id);
+const fyld = (el, liste, alle) => { el.length = 0; el.add(new Option(alle, "")); liste.forEach(v => el.add(new Option(v, v))); };
+const byer = () => Object.keys(BYER).filter(b => !$("region").value || BYER[b] === $("region").value).sort((a,b) => a.localeCompare(b,"da"));
+fyld($("region"), [...new Set(Object.values(BYER))], "Hele Danmark");
+fyld($("by"), byer(), "Alle byer");
+$("tavle").innerHTML = Object.keys(BYER).map(b => `<button type="button" data-by="${b}"><b>${b}</b><span>fra ${kr(Math.min(...SKOLER.filter(s => s.by===b).map(s => s.pris)))}</span></button>`).join("");
+function vis(){
+  const r=$("region").value, b=$("by").value, g=$("geartype").value, m=Number($("maks").value)||Infinity;
+  const liste = SKOLER.filter(s => (!r||s.region===r) && (!b||s.by===b) && (!g||s.gear.includes(g)) && s.pris<=m)
+    .sort((x,y) => $("sorter").value==="hoj" ? y.pris-x.pris : x.pris-y.pris);
+  const billigst = Math.min(...liste.map(s => s.pris));
+  document.querySelectorAll("#tavle button").forEach(k => k.setAttribute("aria-pressed", k.dataset.by===b));
+  $("antal").textContent = (liste.length === 1 ? "1 køreskole" : liste.length + " køreskoler") + (b ? " i " + b : r ? " i " + r : "");
+  $("liste").innerHTML = liste.map(s => `<li><div><h3>${s.navn}</h3><p>${s.by}, ${s.gear.join(" og ").toLowerCase()} gear</p><p>Ekstra kørelektion ${kr(s.lektion)}</p>${s.pris===billigst && liste.length>1 ? '<span class="lav">Laveste pakkepris</span>' : ""}</div>
+    <div class="pris"><strong>${kr(s.pris)}</strong><p>${kr(s.pris+Number($("gebyr").value))} med prøvegebyr</p></div></li>`).join("")
+    || '<li class="tom">Ingen køreskoler matcher. Vælg en højere pris, eller nulstil filtrene.</li>';
+}
+$("region").onchange = () => { fyld($("by"), byer(), "Alle byer"); vis(); };
+["by","geartype","maks","sorter","gebyr"].forEach(id => $(id).onchange = vis);
+$("tavle").onclick = e => { const k = e.target.closest("button"); if(!k) return;
+  const valgt = $("by").value === k.dataset.by ? "" : k.dataset.by;
+  $("region").value = ""; fyld($("by"), byer(), "Alle byer"); $("by").value = valgt; vis(); };
+$("nulstil").onclick = () => { ["region","geartype","maks"].forEach(id => $(id).value=""); $("sorter").value="lav"; fyld($("by"), byer(), "Alle byer"); vis(); };
+vis();
+</script>
+</body>
+</html>
